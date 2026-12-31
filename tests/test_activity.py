@@ -107,6 +107,30 @@ class ActivityTests(unittest.TestCase):
                     path=self.folder / "rollout-b.jsonl")
         self.expect([(10, "start", 1), (15, "spawn", 2), (16, "join", 2)], 1)
 
+    def test_large_fork_seek_preserves_parent_boundary(self):
+        self.append(self.line(5, "session_meta", id="a"), self.line(10, label="task_started"),
+                    self.line(13, "response_item", "function_call"))
+        child = self.folder / "rollout-b.jsonl"
+        self.append(self.line(11, "session_meta", id="b", source={"subagent": {"thread_spawn": {}}}),
+                    self.line(11, "session_meta", id="a"),
+                    self.line(-6000, "response_item", "message", text="x" * 1000) * 300,
+                    self.line(12, label="thread_settings_applied", thread_id="a"),
+                    self.line(13, "response_item", "function_call"), path=child)
+        self.expect([(10, "start", 1), (13, "call", 1)], 1)
+        self.append(self.line(14, label="thread_settings_applied", thread_id="b"),
+                    self.line(15, label="task_started"), self.line(16, label="task_complete"),
+                    path=child)
+        self.expect([(15, "spawn", 2), (16, "join", 2)], 1)
+        self.expect([], 1)
+
+    def test_large_fork_seek_after_own_settings(self):
+        self.append(self.line(-9000, "session_meta", id="b", source={"subagent": {}}),
+                    self.line(-8000, "session_meta", id="a"),
+                    self.line(-7000, label="thread_settings_applied", thread_id="b"),
+                    self.line(-6000, "response_item", "message", text="x" * 1000) * 300,
+                    self.line(10, label="task_started"))
+        self.expect([(10, "spawn", 1)], 1)
+
     def test_index_hints_are_read_only_and_confined(self):
         child = self.folder / "indexed.jsonl"
         outside = self.home / "rollout-outside.jsonl"

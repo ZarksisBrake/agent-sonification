@@ -152,6 +152,29 @@ class _Tail:
             if _SUBAGENT.search(data, head.end(), min(end, 1024)):
                 self.child = True
 
+    def own_settings(self, data, start, end):
+        key = _THREAD.search(data, start, min(end, start + 384))
+        return key and key[1].decode("ascii") == self.identity
+
+    def replay_before(self, data, offset):
+        # A time seek may land in a child's inherited history. Walk back
+        # by line headers until the last boundary, without decoding bodies.
+        while offset:
+            end = offset - 1
+            offset = data.rfind(b"\n", 0, end) + 1
+            head = _HEADER.match(data, offset, min(end, offset + 256))
+            if not head:
+                continue
+            if head[2] == b"session_meta":
+                return offset != 0
+            if head[2] == b"event_msg":
+                start = head.end()
+                tag = _TYPE.match(data, start, min(end, start + 96))
+                if (tag and tag[1] == b"thread_settings_applied"
+                        and self.own_settings(data, start, end)):
+                    return False
+        return False
+
     def event(self, data, pos, end, since, now):
         head = _HEADER.match(data, pos, min(end, pos + 256))
         if not head:
@@ -166,11 +189,10 @@ class _Tail:
             self.replay = pos != 0
             return
         if self.replay:
-            if record == b"event_msg" and label == b"thread_settings_applied":
-                key = _THREAD.search(data, start, min(end, start + 384))
-                if key and key[1].decode("ascii") == self.identity:
-                    self.replay = False
-                    self.ended = False
+            if (record == b"event_msg" and label == b"thread_settings_applied"
+                    and self.own_settings(data, start, end)):
+                self.replay = False
+                self.ended = False
             return
 
         level = None
@@ -225,6 +247,7 @@ class _Tail:
                 first = data.find(b"\n", 0, 1024)
                 self.metadata(data, 1024 if first < 0 else first)
                 self.offset = _seek(data, since)
+                self.replay = self.replay_before(data, self.offset)
             while self.offset < len(data):
                 pos = self.offset
                 end = data.find(b"\n", pos)

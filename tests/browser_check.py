@@ -57,6 +57,16 @@ def check(page, srv, folder):
     def click(key):
         page.locator("#" + key).click()
 
+    def wait_for_played_events(total):
+        # Polling and phrase rendering are asynchronous. A phrase can be
+        # ready before polling finishes. Allow that phrase and the one
+        # prepared afterwards to reach the mixer before pausing or stopping.
+        wait(f"document.querySelector('#status').textContent.endsWith('получено {total}')")
+        current = "Number(document.querySelector('#part').textContent.split(' ')[1])"
+        index = page.evaluate(current)
+        assert isinstance(index, int) and index > 0
+        wait(f"{current} >= {index + 2}", 48)
+
     def press(key):
         page.evaluate("document.activeElement?.blur()")
         page.keyboard.press(key, delay=40)
@@ -90,14 +100,21 @@ def check(page, srv, folder):
     assert len(srv.sessions) == 1
     press("Enter")
     wait("document.querySelector('#record').classList.contains('on')")
+    # Playwright normally forces focus on every page, including background tabs.
+    cdp = page.context.new_cdp_session(page)
+    cdp.send("Emulation.setFocusEmulationEnabled", {"enabled": False})
     second = page.context.new_page()
     second.bring_to_front()
+    wait("!document.hasFocus()")
+    state = page.evaluate("document.visibilityState")
     append(path, "function_call", "response_item")
     append(path, "function_call_output", "response_item")
-    wait("document.querySelector('#status').textContent.includes('получено 2')")
-    wait("document.querySelector('#part').textContent.includes('Фраза 2')", 20)
+    wait_for_played_events(2)
+    assert not page.evaluate("document.hasFocus()")
+    print("Unfocused tab visibility:", state, "->", page.evaluate("document.visibilityState"), flush=True)
     second.close()
     page.bring_to_front()
+    cdp.detach()
     press("Enter")
     wait("!document.querySelector('#download').hidden")
     assert not page.locator("#pause").is_disabled()
@@ -107,7 +124,7 @@ def check(page, srv, folder):
         frames = w.getnframes()
         assert frames > 48000 * 5
         assert any(w.readframes(frames))
-    print("Background event delivery and WAV OK:", frames, "frames", flush=True)
+    print("Unfocused event delivery and WAV OK:", frames, "frames", flush=True)
 
     click("pause")
     wait("document.querySelector('#status').textContent.includes('выключен')")
@@ -117,8 +134,7 @@ def check(page, srv, folder):
     click("pause")
     wait("!document.querySelector('#pause').disabled")
     append(path, "task_complete")
-    wait("document.querySelector('#status').textContent.includes('получено 3')")
-    wait("document.querySelector('#part').textContent.includes('Фраза 3')", 20)
+    wait_for_played_events(3)
     click("stop")
     wait("!document.querySelector('#start').disabled")
     assert not srv.sessions
@@ -194,7 +210,9 @@ def main():
         thread.start()
         try:
             with sync_playwright() as pw:
-                br = pw.chromium.launch(headless=True, executable_path=exe, args=[
+                br = pw.chromium.launch(headless=True, executable_path=exe, ignore_default_args=[
+                    "--disable-backgrounding-occluded-windows", "--disable-renderer-backgrounding",
+                    "--disable-background-timer-throttling"], args=[
                     "--mute-audio", "--disable-audio-output", "--disable-background-networking",
                     "--disable-sync", "--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1"])
                 try:
