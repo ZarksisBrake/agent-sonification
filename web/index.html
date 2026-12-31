@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Сонификация · 7 дорожек</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="studio.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+<main>
+  <header>
+    <div class="brand">
+      <svg viewBox="0 0 48 48" width="42" height="42" aria-hidden="true">
+        <path d="M4 21v6 M10 15v18 M16 5v38 M22 11v26 M28 17v14 M34 8v32 M40 18v12 M46 22v4"/>
+      </svg>
+      <div><h1>Сонификация</h1><p>Музыка из событий агентов</p></div>
+    </div>
+    <span class="local">Локальная студия · 48 кГц</span>
+  </header>
+  <section class="transport" aria-label="Управление потоком">
+    <div class="bar">
+      <label>Источник
+        <select id="source">
+          <option value="demo">Демо · пример</option>
+          <option value="codex">Codex · локально</option>
+          <option value="replay">Повтор · JSON</option>
+        </select>
+      </label>
+      <button id="loadLog" hidden>Выбрать JSON</button>
+      <input type="file" id="logFile" accept=".json,application/json" hidden>
+      <label>BPM<input id="bpm" type="number" min="80" max="160" step="1" value="128"></label>
+      <label>Тоника<select id="key" aria-label="Тоника, минор"></select></label>
+      <button id="start" class="primary">▶ Запустить</button>
+      <button id="pause" disabled>Пауза</button>
+      <button id="stop" disabled>■ Стоп</button>
+      <button id="record" disabled>● Запись WAV</button>
+      <output id="clock">00:00</output>
+    </div>
+    <div id="notice" role="alert" hidden></div>
+    <label id="samplePermission" hidden><input id="useFiles" type="checkbox">При повторе использовать выбранные здесь файлы на отмеченных в журнале дорожках</label>
+    <p id="help">Четыре фразы из примера. Для работы со своими агентами выбери Codex и нажми «Запустить».</p>
+  </section>
+  <section class="console" aria-label="Семь дорожек">
+    <div class="reading">
+      <div><h2 id="part">Готово к запуску</h2><p id="status" role="status">Источник выключен</p></div>
+      <div id="steps" aria-hidden="true"></div>
+    </div>
+    <div id="lanes"></div>
+    <div class="hints">
+      <span>1–4 · A–D &nbsp; Num 7–9 · E–G &nbsp; Коротко — переключить, удержание — до отпускания</span>
+      <span>Пробел · старт и стоп &nbsp; Enter · запись</span>
+    </div>
+  </section>
+  <section class="output" aria-label="Запись и повтор">
+    <div class="bar">
+      <h2>Запись и повтор</h2>
+      <a id="download" hidden download="mix.wav">Скачать WAV</a>
+      <audio controls id="listen" hidden></audio>
+      <button id="saveLog" disabled>Скачать события</button>
+    </div>
+    <p id="take">Запись до 2 минут, стерео PCM 24 бит. Заверши отрезок и сохрани его до следующей записи.</p>
+    <p id="logStatus">События последних 96 фраз доступны в памяти до следующего запуска. Звук и текст задач в JSON не входят.</p>
+  </section>
+  <details class="info">
+    <summary>Как работает студия</summary>
+    <p>Четыре такта разбиты на 64 шага. События влияют на акценты, бас, перкуссию и вступления. В тишине агентного источника аранжировка продолжается. Темп и тональность меняются в следующей подготовленной фразе.</p>
+    <p>Нажми название партии, чтобы задать свой фрагмент до запуска. Индикатор движется на общей сетке. Соло и уровни доступны во время игры. Управление клавишами работает вне полей ввода.</p>
+    <p>Пауза отключает источник и останавливает музыкальное время. В памяти остаётся уже подготовленный звук. При возобновлении студия берёт только новые события. Закрытие вкладки сбрасывает несохранённые записи.</p>
+    <p>Повтор воспроизводит сохранённые музыкальные фразы и их начальные уровни. Изменения громкости внутри фразы и свои файлы сохраняются в готовой фонограмме WAV. В JSON остаётся только схема исполнения, без текстов и путей.</p>
+  </details>
+</main>
+<template id="strip">
+  <div class="lane">
+    <div class="strip">
+      <kbd></kbd>
+      <button class="detail" aria-expanded="false"><b></b><small>Свой звук ＋</small></button>
+      <canvas width="1000" height="80" aria-hidden="true"></canvas>
+      <button class="gate" aria-pressed="true">Вкл</button>
+      <button class="solo" aria-pressed="false">Соло</button>
+      <input type="range" min="0" max="100" step="1">
+      <output></output>
+    </div>
+    <div class="editor" hidden>
+      <input type="file" accept="audio/*" hidden>
+      <button class="choose">Выбрать аудио</button>
+      <button class="reset" disabled>Вернуть синтез</button>
+      <label>С, сек<input class="in" type="number" min="0" step=".01" value="0" disabled></label>
+      <label>До, сек<input class="out" type="number" min=".04" step=".01" disabled></label>
+      <label><input class="loop" type="checkbox" checked disabled>Петля</label>
+      <label>Роль<select disabled><option value="auto">По дорожке</option><option value="raw">Оригинал</option></select></label>
+      <small>До 20 секунд за раз. Только в памяти этой вкладки.</small>
+    </div>
+  </div>
+</template>
+</body>
+</html>

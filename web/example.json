@@ -1,0 +1,214 @@
+{
+  "version": 1,
+  "phrases": [
+    {
+      "seq": 0,
+      "bpm": 128,
+      "key": 5,
+      "active": 2,
+      "events": [
+        {
+          "ms": 0,
+          "kind": "start",
+          "agent": 1,
+          "value": 0.66
+        },
+        {
+          "ms": 310,
+          "kind": "spawn",
+          "agent": 2,
+          "value": 0.89
+        },
+        {
+          "ms": 620,
+          "kind": "call",
+          "agent": 1,
+          "value": 0.43
+        },
+        {
+          "ms": 930,
+          "kind": "tokens",
+          "agent": 2,
+          "value": 0.91
+        },
+        {
+          "ms": 1240,
+          "kind": "result",
+          "agent": 1,
+          "value": 0.5
+        },
+        {
+          "ms": 1550,
+          "kind": "message",
+          "agent": 2,
+          "value": 0.66
+        },
+        {
+          "ms": 1860,
+          "kind": "join",
+          "agent": 1,
+          "value": 0.89
+        }
+      ],
+      "levels": [
+        0.88,
+        0.82,
+        0.64,
+        0.45,
+        0.38,
+        0.43,
+        0.7
+      ],
+      "custom": false
+    },
+    {
+      "seq": 1,
+      "bpm": 128,
+      "key": 5,
+      "active": 3,
+      "events": [
+        {
+          "ms": 0,
+          "kind": "call",
+          "agent": 1,
+          "value": 0.66
+        },
+        {
+          "ms": 310,
+          "kind": "call",
+          "agent": 2,
+          "value": 0.89
+        },
+        {
+          "ms": 620,
+          "kind": "result",
+          "agent": 3,
+          "value": 0.43
+        },
+        {
+          "ms": 930,
+          "kind": "tokens",
+          "agent": 1,
+          "value": 0.91
+        },
+        {
+          "ms": 1240,
+          "kind": "spawn",
+          "agent": 2,
+          "value": 0.5
+        },
+        {
+          "ms": 1550,
+          "kind": "call",
+          "agent": 3,
+          "value": 0.66
+        },
+        {
+          "ms": 1860,
+          "kind": "result",
+          "agent": 1,
+          "value": 0.89
+        },
+        {
+          "ms": 2170,
+          "kind": "tokens",
+          "agent": 2,
+          "value": 0.43
+        },
+        {
+          "ms": 2480,
+          "kind": "message",
+          "agent": 3,
+          "value": 0.91
+        },
+        {
+          "ms": 2790,
+          "kind": "result",
+          "agent": 1,
+          "value": 0.5
+        }
+      ],
+      "levels": [
+        0.88,
+        0.82,
+        0.64,
+        0.45,
+        0.38,
+        0.43,
+        0.7
+      ],
+      "custom": false
+    },
+    {
+      "seq": 2,
+      "bpm": 128,
+      "key": 5,
+      "active": 1,
+      "events": [
+        {
+          "ms": 0,
+          "kind": "tokens",
+          "agent": 1,
+          "value": 0.66
+        },
+        {
+          "ms": 310,
+          "kind": "result",
+          "agent": 2,
+          "value": 0.89
+        },
+        {
+          "ms": 620,
+          "kind": "message",
+          "agent": 1,
+          "value": 0.43
+        },
+        {
+          "ms": 930,
+          "kind": "message",
+          "agent": 2,
+          "value": 0.91
+        },
+        {
+          "ms": 1240,
+          "kind": "join",
+          "agent": 1,
+          "value": 0.5
+        },
+        {
+          "ms": 1550,
+          "kind": "stop",
+          "agent": 2,
+          "value": 0.66
+        }
+      ],
+      "levels": [
+        0.88,
+        0.82,
+        0.64,
+        0.45,
+        0.38,
+        0.43,
+        0.7
+      ],
+      "custom": false
+    },
+    {
+      "seq": 3,
+      "bpm": 128,
+      "key": 5,
+      "active": 0,
+      "events": [],
+      "levels": [
+        0.88,
+        0.82,
+        0.64,
+        0.45,
+        0.38,
+        0.43,
+        0.7
+      ],
+      "custom": false
+    }
+  ]
+}
